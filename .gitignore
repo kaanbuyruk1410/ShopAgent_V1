@@ -60,3 +60,19 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+
+# --- ShopAgent Custom Ignores ---
+# Python
+backend/venv/
+__pycache__/
+*.pyc
+
+# Mac System
+.DS_Store
+
+# iOS / Xcode
+build/
+DerivedData/
+*.xcodeproj/project.xcworkspace
+*.xcodeproj/xcuserdata
