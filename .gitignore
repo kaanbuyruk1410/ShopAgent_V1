@@ -76,3 +76,6 @@ build/
 DerivedData/
 *.xcodeproj/project.xcworkspace
 *.xcodeproj/xcuserdata
+
+# Gizli Şifreler
+.env
