@@ -7,85 +7,113 @@
 import SwiftUI
 
 struct SearchView: View {
-    // İŞTE SİHİR BURADA: ViewModel'imizi View'a bağlıyoruz!
     @StateObject private var viewModel = SearchViewModel()
+    
+    let columns = [
+        GridItem(.flexible()),
+        GridItem(.flexible())
+    ]
     
     var body: some View {
         NavigationStack {
-            VStack {
-                // Arama Kutusu
-                HStack {
-                    // Artık $searchText değil, $viewModel.searchText kullanıyoruz
-                    TextField("Örn: Kırmızı Tişört", text: $viewModel.searchText)
-                        .padding(12)
-                        .background(Color(.systemGray6))
-                        .cornerRadius(10)
+            ZStack {
+                Theme.background.ignoresSafeArea()
+                
+                VStack(spacing: 0) {
                     
-                    Button(action: {
-                        // İşlemi ViewModel'a devrettik
-                        viewModel.searchProducts()
-                    }) {
-                        Image(systemName: "sparkles.magnifyingglass")
-                            .foregroundColor(.white)
-                            .padding(12)
-                            .background(Color.blue)
-                            .cornerRadius(10)
-                    }
-                    .disabled(viewModel.isLoading)
-                }
-                .padding()
-                
-                // Durum / Hata Mesajı
-                Text(viewModel.statusMessage)
-                    .font(.footnote)
-                    .foregroundColor(.gray)
-                    .padding(.bottom, 5)
-                
-                if viewModel.isLoading {
-                    ProgressView("İnternet taranıyor...")
-                        .padding()
-                }
-                
-                // Ürün Listesi
-                List(viewModel.products) { product in
-                    HStack(spacing: 15) {
-                        Image(systemName: product.image_name)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 30, height: 30)
-                            .foregroundColor(.blue)
-                            .padding(10)
-                            .background(Color(.systemGray6))
-                            .cornerRadius(8)
+                    // --- YENİ, BÜTÜNLEŞİK VE PREMİUM ARAMA ÇUBUĞU ---
+                    HStack {
+                        // Sol taraftaki zarif büyüteç
+                        Image(systemName: "magnifyingglass")
+                            .foregroundColor(Theme.textSecondary)
+                            .padding(.leading, 8)
                         
-                        VStack(alignment: .leading, spacing: 5) {
-                            Text(product.title)
-                                .font(.headline)
-                                .lineLimit(2)
-                            
-                            HStack {
-                                Text(product.price)
-                                    .font(.subheadline)
-                                    .foregroundColor(.green)
-                                    .bold()
-                                
-                                Spacer()
-                                
-                                Text(product.source)
-                                    .font(.caption)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 4)
-                                    .background(Color.orange.opacity(0.2))
-                                    .foregroundColor(.orange)
-                                    .cornerRadius(5)
+                        // Arama Metin Kutusu
+                        TextField("Örn: Kırmızı Tişört", text: $viewModel.searchText)
+                            .foregroundColor(Theme.textPrimary)
+                            .tint(Theme.accent) // Yanıp sönen imleci neon sarı yapar
+                            .submitLabel(.search) // Klavyedeki "Geç/Return" tuşunu "Ara" ikonuna çevirir
+                            .onSubmit {
+                                viewModel.searchProducts() // Klavyeden enter'a basınca da arar
                             }
+                        
+                        // Yazı yazılmaya başlandığında çıkan temizleme (X) butonu
+                        if !viewModel.searchText.isEmpty {
+                            Button(action: {
+                                viewModel.searchText = ""
+                            }) {
+                                Image(systemName: "xmark.circle.fill")
+                                    .foregroundColor(Theme.textSecondary)
+                            }
+                            .padding(.trailing, 4)
+                        }
+                        
+                        // Zarif ve kapsülün içine gömülü "Ara" butonu
+                        Button(action: {
+                            viewModel.searchProducts()
+                        }) {
+                            Text("Ara")
+                                .font(.subheadline)
+                                .fontWeight(.bold)
+                                .foregroundColor(Theme.background) // Yazı rengi lacivert
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 8)
+                                .background(Theme.accent) // Arka plan neon sarı
+                                .clipShape(Capsule())
+                        }
+                        .disabled(viewModel.isLoading)
+                    }
+                    .padding(6)
+                    .background(Theme.cardBackground) // Çubuğun kendi lacivert rengi
+                    .clipShape(Capsule()) // Tüm çubuğu yuvarlak bir hap şekline sokar
+                    .overlay(
+                        Capsule().stroke(Color.white.opacity(0.1), lineWidth: 1) // Çok ince bir dış çerçeve
+                    )
+                    .padding()
+                    // ------------------------------------------------
+                    
+                    if viewModel.isLoading {
+                        VStack(spacing: 16) {
+                            ProgressView()
+                                .tint(Theme.accent)
+                                .scaleEffect(1.5)
+                            Text("İnternetin derinlikleri taranıyor...")
+                                .font(.footnote)
+                                .foregroundColor(Theme.textSecondary)
+                        }
+                        .padding(.top, 50)
+                        Spacer()
+                        
+                    } else if viewModel.products.isEmpty {
+                        VStack(spacing: 16) {
+                            Image(systemName: "bag.magnify")
+                                .font(.system(size: 60))
+                                .foregroundColor(Theme.accentSecondary.opacity(0.4))
+                            Text(viewModel.statusMessage)
+                                .font(.callout)
+                                .foregroundColor(Theme.textSecondary)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 30)
+                        }
+                        .padding(.top, 80)
+                        Spacer()
+                        
+                    } else {
+                        ScrollView {
+                            LazyVGrid(columns: columns, spacing: 16) {
+                                ForEach(viewModel.products) { product in
+                                    ProductCardView(product: product)
+                                }
+                            }
+                            .padding()
                         }
                     }
-                    .padding(.vertical, 4)
                 }
-                .listStyle(.plain)
             }
             .navigationTitle("ShopAgent")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Theme.background, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
         }
     }
 }
