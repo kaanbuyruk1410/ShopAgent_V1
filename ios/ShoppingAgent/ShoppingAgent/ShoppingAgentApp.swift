@@ -25,7 +25,7 @@ struct ShoppingAgentApp: App {
 
     var body: some Scene {
         WindowGroup {
-            SearchView()
+            MainTabView()
         }
         .modelContainer(sharedModelContainer)
     }

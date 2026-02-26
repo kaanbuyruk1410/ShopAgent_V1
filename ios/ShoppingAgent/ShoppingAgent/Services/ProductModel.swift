@@ -1,18 +1,13 @@
-//
-//  ProductModel.swift
-//  ShoppingAgent
-//
-//  Created by Kaan on 20.02.2026.
-//
 import Foundation
-// --- 1. Python ile Aynı Dili Konuşan Veri Modelleri ---
-struct Product: Codable, Identifiable {
-    let id: Int
+
+// Python'dan gelen JSON verisiyle %100 aynı isimlere sahip olmalı
+struct Product: Identifiable, Codable {
+    let id: String
     let title: String
     let price: String
-    let source: String       // Trendyol, LC Waikiki vb.
-    let image_name: String
-    
+    let source: String
+    let image_url: String     // YENİ: Gerçek fotoğraf linki
+    let product_link: String  // YENİ: Satın alma linki
 }
 
 struct SearchResponse: Codable {
