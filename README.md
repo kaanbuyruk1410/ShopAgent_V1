@@ -1,41 +1,41 @@
+# 🛒 ShoppingAgent: AI-Powered Autonomous Shopping Assistant
 
-# 🛒 ShoppingAgent: AI Destekli Otonom Alışveriş Asistanı
+**Undergraduate Senior Thesis Project**
 
-**Lisans Bitirme Tezi Projesi**
+## 📖 Abstract
+Today, information overload, fake reviews, and thousands of options on e-commerce platforms create "decision fatigue" for users. **ShopAgent** is a mobile shopping assistant that allows users to search using Natural Language Processing (NLP) capabilities; it scans products on the internet in real-time and analyzes user reviews with Large Language Models (LLM) to provide the most rational purchasing recommendations.
 
-## 📖 Proje Özeti (Abstract)
-Günümüzde e-ticaret platformlarındaki bilgi kirliliği, sahte yorumlar ve binlerce seçenek, kullanıcılarda "karar yorgunluğu" (decision fatigue) yaratmaktadır. **ShopAgent**, kullanıcıların doğal dil işleme (NLP) yeteneklerini kullanarak arama yapabildiği; internetteki ürünleri anlık olarak tarayıp, kullanıcı yorumlarını Büyük Dil Modelleri (LLM) ile analiz ederek en rasyonel satın alma tavsiyelerini sunan bir mobil alışveriş asistanıdır.
+## ✨ Key Features
+1. **Natural Language Search:** Instead of standard keywords, users can specify their needs in a conversational format (e.g., *"Find an orthopedic chair for office use under 5000 TL that doesn't cause back pain"*).
+2. **Cross-Platform Scanning:** Without being tied to a single e-commerce site, prices across all major marketplaces (Trendyol, Amazon, Hepsiburada, etc.) are compared using the Google Shopping infrastructure.
+3. **AI-Backed Review Analysis:** Thousands of product reviews are read by the LLM in seconds, and their pros and cons are presented to the user as a structured summary.
+4. **Curated Interface:** Instead of boring lists, it offers a modern iOS experience with "Smart Cards" that accelerate decision-making.
+5. **Clean Architecture:** Built on the **MVVM (Model-View-ViewModel)** design pattern, ensuring a scalable, maintainable, and testable codebase by strictly separating UI components from business logic.
 
-## ✨ Temel Özellikler
-1. **Doğal Dil ile Arama:** Kullanıcılar standart anahtar kelimeler yerine, ihtiyaçlarını sohbet formatında belirtebilir (Örn: *"Bel ağrısı yapmayan, ofis kullanımı için 5000 TL altı ortopedik koltuk bul"*).
-2. **Çapraz Platform Tarama:** Tek bir e-ticaret sitesine bağlı kalmadan, Google Shopping altyapısı ile tüm büyük marketlerdeki (Trendyol, Amazon, Hepsiburada vb.) fiyatlar karşılaştırılır.
-3. **Yapay Zeka Destekli Yorum Analizi:** Ürünlerin binlerce yorumu LLM tarafından saniyeler içinde okunur, artı ve eksi yönleri yapılandırılmış bir özet olarak kullanıcıya sunulur.
-4. **Küratörlü Arayüz:** Sıkıcı listeler yerine, karar vermeyi hızlandıran "Akıllı Kartlar" (Smart Cards) ile modern bir iOS deneyimi sunulur.
-
-## 🛠 Kullanılan Teknolojiler (Tech Stack)
-* **Frontend (İstemci):** Swift, SwiftUI (iOS)
-* **Backend (Sunucu):** Python, FastAPI
-* **Veri Toplayıcı (Scraper):** SerpApi (Google Shopping API)
-* **Yapay Zeka (LLM):** OpenAI API / Google Gemini API
-* **Versiyon Kontrol & CI/CD:** Git, GitHub
+## 🛠 Tech Stack
+* **Frontend (Client):** Swift, SwiftUI (iOS), MVVM Architecture
+* **Backend (Server):** Python, FastAPI
+* **Data Scraper:** SerpApi (Google Shopping API)
+* **AI (LLM):** OpenAI API / Google Gemini API
+* **Version Control & CI/CD:** Git, GitHub
 
 ---
 
-## ⚙️ Sistem Akış Şeması (Architecture Flowchart)
-Aşağıdaki şema, sistemin istemci-sunucu (Client-Server) mimarisindeki veri akışını göstermektedir:
+## ⚙️ Architecture Flowchart
+The following diagram illustrates the data flow within the Client-Server architecture of the system:
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Kullanici as Kullanıcı (iOS App)
+    actor User as User (iOS App)
     participant Backend as Python FastAPI
     participant API as SerpApi (Google Shopping)
-    participant LLM as Yapay Zeka (GPT/Gemini)
+    participant LLM as AI (GPT/Gemini)
 
-    Kullanici->>Backend: Doğal dil ile arama isteği gönderir
-    Backend->>API: HTTP İsteği (Parametreler: Fiyat, Kategori, Dil)
-    API-->>Backend: Ham Ürün Listesi (JSON)
-    Backend->>LLM: Ürün verileri ve yorumlar ile Prompt beslemesi
-    LLM-->>Backend: Analiz edilmiş, özetlenmiş karar metni
-    Backend-->>Kullanici: Filtrelenmiş Ürünler ve AI Özeti (JSON)
-    Kullanici->>Kullanici: SwiftUI ile arayüzde (UI) render işlemi
+    User->>Backend: Sends natural language search request
+    Backend->>API: HTTP Request (Parameters: Price, Category, Language)
+    API-->>Backend: Raw Product List (JSON)
+    Backend->>LLM: Prompt feeding with product data and reviews
+    LLM-->>Backend: Analyzed, summarized decision text
+    Backend-->>User: Filtered Products and AI Summary (JSON)
+    User->>User: UI rendering process with SwiftUI
