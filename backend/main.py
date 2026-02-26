@@ -1,75 +1,67 @@
-from fastapi import FastAPI
-from pydantic import BaseModel
-from typing import List
-from serpapi import GoogleSearch
 import os
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from serpapi import GoogleSearch
 from dotenv import load_dotenv
 
-# .env dosyasındaki şifreleri Python'a yükle
+# .env dosyasındaki şifreleri yükle
 load_dotenv()
 
 app = FastAPI()
 
-# --- AYARLAR ---
-# Şifreyi koddan sildik, güvenli kasadan çekiyoruz!
-API_KEY = os.getenv("SERPAPI_KEY") 
-
-if not API_KEY:
-    print("CRITICAL ERROR: API_KEY bulunamadı! Lütfen .env dosyasını kontrol et.")
-
-# --- Veri Modelleri ---
+# --- YENİ VERİ MODELİMİZ ---
+# iOS tarafına göndereceğimiz paketin yeni şablonu.
+# Artık sahte 'image_name' yerine gerçek 'image_url' ve 'product_link' var.
 class Product(BaseModel):
-    id: int
+    id: str
     title: str
     price: str
-    source: str      # Trendyol, Amazon vb.
-    image_name: str  # Şimdilik iOS sistem ikonu
+    source: str
+    image_url: str      # Gerçek ürün fotoğrafının internet adresi
+    product_link: str   # Trendyol, Amazon vb. satıcının kendi ürün linki
 
-class SearchResponse(BaseModel):
-    query: str
-    message: str
-    products: List[Product]
+@app.get("/search")
+async def search_products(q: str):
+    api_key = os.getenv("SERPAPI_KEY")
+    if not api_key:
+        raise HTTPException(status_code=500, detail="SerpApi anahtarı bulunamadı!")
 
-# --- API Uç Noktaları ---
-@app.get("/")
-def read_root():
-    return {"status": "ShopAgent Backend Çalışıyor!"}
-
-@app.get("/search", response_model=SearchResponse)
-def search_product(q: str):
-    print(f"iOS'tan gelen arama: {q}")
-    
-    # Google Shopping Arama Parametreleri
+    # Google Shopping'e gönderilecek arama parametreleri
     params = {
         "engine": "google_shopping",
         "q": q,
-        "gl": "tr",          # Türkiye
-        "hl": "tr",          # Türkçe
-        "api_key": API_KEY
+        "hl": "tr", # Türkçe sonuçlar
+        "gl": "tr", # Türkiye lokasyonu
+        "api_key": api_key
     }
-    
+
     try:
-        # SerpApi'ye isteği gönder
         search = GoogleSearch(params)
         results = search.get_dict()
         shopping_results = results.get("shopping_results", [])
         
-        clean_products = []
-        # İlk 5 ürünü alıyoruz (Hızlı olması için)
-        for index, item in enumerate(shopping_results[:5]):
-            new_product = Product(
-                id=index,
-                title=item.get("title", "İsimsiz Ürün"),
+        products = []
+        
+        # Ürün limitini 5'ten 15'e çıkardık ki vitrinimiz dolu dolu görünsün!
+        for i, item in enumerate(shopping_results[:15]):
+            # Her bir ürünü yeni şablonumuza göre paketliyoruz
+            product = Product(
+                id=str(i), # Benzersiz kimlik
+                title=item.get("title", "Bilinmeyen Ürün"),
                 price=item.get("price", "Fiyat Yok"),
-                source=item.get("source", "Bilinmiyor"),
-                image_name="cart"
+                source=item.get("source", "Bilinmeyen Satıcı"),
+                # SerpApi'den gelen 'thumbnail' (fotoğraf) ve 'link' verilerini alıyoruz
+                image_url=item.get("thumbnail", "https://via.placeholder.com/150"),
+                product_link=item.get("link", "https://google.com")
             )
-            clean_products.append(new_product)
+            products.append(product)
             
-        return SearchResponse(
-            query=q,
-            message=f"Google üzerinden {len(clean_products)} ürün başarıyla çekildi.",
-            products=clean_products
-        )
+        return products
+
     except Exception as e:
-        return SearchResponse(query=q, message=f"Hata oluştu: {str(e)}", products=[])
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Sunucunun çalışıp çalışmadığını test etmek için basit bir kök dizin
+@app.get("/")
+def read_root():
+    return {"message": "ShopAgent Backend is running! Go to /docs to test the API."}
